@@ -11,16 +11,19 @@ trap cleanup EXIT
 cleanup
 
 docker run -d --name "$NAME" --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
-  -e REDIS_PASSWORD="$PASS" "$IMAGE" >/dev/null
+	-e REDIS_PASSWORD="$PASS" "$IMAGE" >/dev/null
 
 for _ in $(seq 1 20); do
-  [ "$(docker inspect -f '{{.State.Health.Status}}' "$NAME")" = "healthy" ] && break
-  sleep 1
+	[ "$(docker inspect -f '{{.State.Health.Status}}' "$NAME")" = "healthy" ] && break
+	sleep 1
 done
 
 cli() { docker exec "$NAME" redis-cli -h 127.0.0.1 "$@" 2>&1; }
 fail=0
-check() { if eval "$2"; then echo "OK   $1"; else echo "FAIL $1"; fail=1; fi; }
+check() { if eval "$2"; then echo "OK   $1"; else
+	echo "FAIL $1"
+	fail=1
+fi; }
 
 check "el contenedor queda sano" '[ "$(docker inspect -f "{{.State.Health.Status}}" "$NAME")" = "healthy" ]'
 check "sin contraseña se rechaza" 'cli ping | grep -q NOAUTH'

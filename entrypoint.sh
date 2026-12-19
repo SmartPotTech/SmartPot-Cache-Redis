@@ -3,14 +3,14 @@ set -eu
 
 : "${REDIS_PASSWORD:?Falta REDIS_PASSWORD}"
 if [ "${#REDIS_PASSWORD}" -lt 16 ]; then
-  echo "REDIS_PASSWORD debe tener al menos 16 caracteres."
-  exit 1
+	echo "REDIS_PASSWORD debe tener al menos 16 caracteres."
+	exit 1
 fi
 
 CONFIG="/tmp/redis.conf"
 umask 077
 # Caché sin persistencia: lo que se pierda al reiniciar se reconstruye desde la API.
-cat > "$CONFIG" <<EOF
+cat >"$CONFIG" <<EOF
 bind 0.0.0.0
 port 6379
 protected-mode yes
